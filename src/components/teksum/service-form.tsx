@@ -1,4 +1,6 @@
 "use client";
+
+/* eslint-disable react-hooks/set-state-in-effect */
 import { CustomerFeedback } from "@/components/teksum/customer-feedback";
 
 import { useEffect, useMemo, useState } from "react";
@@ -210,7 +212,7 @@ function PurchaseResultView({
               Transaction Failed
             </h2>
             <p className="mx-auto mt-2 max-w-xl text-sm text-muted-foreground">
-              We couldn't complete this transaction. Check the transaction
+              We couldn&apos;t complete this transaction. Check the transaction
               details for the latest status and available information.
             </p>
           </div>
@@ -288,7 +290,6 @@ export function ServiceForm({
   const [loadingPlans, setLoadingPlans] = useState(false);
   const [message, setMessage] = useState("");
   const [verificationRequired, setVerificationRequired] = useState(false);
-  const [status, setStatus] = useState("");
   const [capabilities, setCapabilities] = useState<unknown[]>([]);
   const [rule, setRule] = useState<Rule | null>(null);
   const [review, setReview] = useState(false);
@@ -629,7 +630,6 @@ export function ServiceForm({
   async function openReview(event: FormEvent) {
     event.preventDefault();
     setMessage("");
-    setStatus("");
     if (!hasPin) {
       setMessage(
         "Set your transaction PIN in Security before making a purchase.",
@@ -755,7 +755,6 @@ export function ServiceForm({
       }, getOrCreateActionIdempotencyKey("purchase"));
 
       setPurchaseResult(result);
-      setStatus(result.status);
       clearActionIdempotencyKey("purchase");
       setMessage("");
       setVerificationRequired(false);
@@ -933,11 +932,14 @@ export function ServiceForm({
     "Quantity",
     !dynamic && selected?.supportsBulk ? String(quantity) : "1",
   ]);
+  const serviceCharge = ["AIRTIME", "DATA", "AIRTIME_PIN"].includes(category) ? 0 : 100;
+  const reviewTotal = (estimatedTotal ?? 0) + serviceCharge;
   reviewDetails.push([
     "Service amount",
     estimatedTotal === null ? "—" : formatNaira(estimatedTotal),
   ]);
-  reviewDetails.push(["Total", formatNaira(estimatedTotal ?? 0)]);
+  reviewDetails.push(["TEKSUM service charge", formatNaira(serviceCharge)]);
+  reviewDetails.push(["Total payable", formatNaira(reviewTotal)]);
 
   return (
     <Card className="mx-auto w-full min-w-0 max-w-5xl rounded-2xl shadow-sm">
@@ -989,7 +991,7 @@ export function ServiceForm({
             result={purchaseResult}
             title={title}
             planName={dynamic ? "Amount-based service" : selected?.planName || "Selected service"}
-            amount={estimatedTotal ?? 0}
+            amount={(estimatedTotal ?? 0) + serviceCharge}
             beneficiary={
               needsBeneficiaryPhone
                 ? maskSensitiveIdentifier(beneficiaryPhone)

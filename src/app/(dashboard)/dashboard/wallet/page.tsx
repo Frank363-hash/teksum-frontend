@@ -537,8 +537,8 @@ export default function Page() {
           <CardContent>
             <div className="mb-5 rounded-2xl border bg-muted/30 p-4 text-sm">
               <p className="font-semibold">Withdrawal fees</p>
-              <p className="mt-1 leading-6 text-muted-foreground">The current TEKSUM withdrawal fee is <span className="font-semibold text-foreground">1% of the withdrawal amount, subject to a minimum fee of ₦20</span>. The amount you enter is the full wallet debit; your bank receives the amount after the TEKSUM fee is deducted.</p>
-              <p className="mt-2 text-xs text-muted-foreground">Example: ₦1,000 withdrawal → ₦20 fee → ₦980 received. See the <Link href="/wallet-terms" className="font-semibold text-foreground underline underline-offset-2">Wallet & Funding Terms</Link>.</p>
+              <p className="mt-1 leading-6 text-muted-foreground">The withdrawal fee is calculated from applicable funding and transfer costs, subject to a minimum fee of <span className="font-semibold text-foreground">₦50</span>. The amount you enter is the full wallet debit; your bank receives the amount after the fee is deducted.</p>
+              <p className="mt-2 text-xs text-muted-foreground">The exact fee and bank payout are calculated and displayed in your withdrawal quote before confirmation. See the <Link href="/wallet-terms" className="font-semibold text-foreground underline underline-offset-2">Wallet & Funding Terms</Link>.</p>
             </div>
             {banks.length === 0 ? (
               <div className="rounded-2xl border bg-muted/30 p-5 text-sm text-muted-foreground">

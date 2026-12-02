@@ -473,6 +473,7 @@ export type WithdrawalQuote = {
   dailyRemaining: string;
   feePercent: string;
   feeMinimum: string;
+  feeModel?: string;
   currency: "NGN";
   canWithdraw: boolean;
   reasons: string[];
@@ -562,4 +563,57 @@ export const logout = async () => {
   } finally {
     await clearSession();
   }
+};
+
+export type ForeignAirtimeCountry = { code: string; name: string; currency: string; prefix?: string; flag?: string };
+export type ForeignAirtimeProductType = { product_type_id: string; name: string };
+export type ForeignAirtimeOperator = { operator_id: string; name: string; image?: string };
+export type ForeignAirtimeVariation = {
+  variation_code: string;
+  name: string;
+  fixedPrice: boolean;
+  variation_amount?: string;
+  variation_rate?: string;
+  charged_amount?: string;
+  min_amount?: string;
+  max_amount?: string;
+  currency?: string;
+  charged_currency?: string;
+};
+export type ForeignAirtimeQuote = {
+  country: ForeignAirtimeCountry;
+  productType: ForeignAirtimeProductType;
+  operator: ForeignAirtimeOperator;
+  variation: ForeignAirtimeVariation;
+  destinationAmount: string;
+  currency: string;
+  providerCost: string;
+  serviceCharge: string;
+  totalPayable: string;
+  chargedCurrency: string;
+};
+
+export const getForeignAirtimeCountries = () =>
+  apiFetch<{ countries: ForeignAirtimeCountry[] }>("/vending/foreign-airtime/countries");
+export const getForeignAirtimeProductTypes = (countryCode: string) =>
+  apiFetch<{ productTypes: ForeignAirtimeProductType[] }>(`/vending/foreign-airtime/product-types?${new URLSearchParams({ countryCode })}`);
+export const getForeignAirtimeOperators = (countryCode: string, productTypeId: string) =>
+  apiFetch<{ operators: ForeignAirtimeOperator[] }>(`/vending/foreign-airtime/operators?${new URLSearchParams({ countryCode, productTypeId })}`);
+export const getForeignAirtimeVariations = (operatorId: string, productTypeId: string) =>
+  apiFetch<{ variations: ForeignAirtimeVariation[] }>(`/vending/foreign-airtime/variations?${new URLSearchParams({ operatorId, productTypeId })}`);
+export const getForeignAirtimeQuote = (input: {
+  countryCode: string;
+  productTypeId: string;
+  operatorId: string;
+  variationCode: string;
+  amount?: number;
+}) => {
+  const params = new URLSearchParams({
+    countryCode: input.countryCode,
+    productTypeId: input.productTypeId,
+    operatorId: input.operatorId,
+    variationCode: input.variationCode,
+  });
+  if (input.amount !== undefined) params.set("amount", String(input.amount));
+  return apiFetch<{ quote: ForeignAirtimeQuote }>(`/vending/foreign-airtime/quote?${params}`);
 };
